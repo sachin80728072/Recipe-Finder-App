@@ -1,0 +1,153 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>Recipe Finder App</title>  <style>  
+* {  
+    margin: 0;  
+    padding: 0;  
+    box-sizing: border-box;  
+    font-family: Arial, sans-serif;  
+}  
+  
+body {  
+    background: #f4f4f4;  
+    text-align: center;  
+}  
+  
+header {  
+    background: #ff6b6b;  
+    color: white;  
+    padding: 15px;  
+}  
+  
+.search-box {  
+    margin: 20px;  
+}  
+  
+input {  
+    padding: 10px;  
+    width: 60%;  
+    max-width: 300px;  
+}  
+  
+button {  
+    padding: 10px 15px;  
+    background: #ff6b6b;  
+    color: white;  
+    border: none;  
+    cursor: pointer;  
+}  
+  
+.recipe-container {  
+    display: grid;  
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));  
+    gap: 20px;  
+    padding: 20px;  
+}  
+  
+.recipe {  
+    background: white;  
+    padding: 15px;  
+    border-radius: 10px;  
+}  
+</style>  </head>  <body>  <header>  
+    <h1> Recipe Finder</h1>  
+</header>  <div class="search-box">  
+    <input type="text" id="searchInput" placeholder="Search recipes...">  
+    <button onclick="searchRecipe()">Search</button>  
+</div>  <div id="recipes" class="recipe-container"></div>  <script>  
+const recipeContainer = document.getElementById("recipes");  
+  
+const staticRecipes = [  
+    { name: "Idli", ingredients: ["Rice", "Urad Dal", "Salt"] },  
+    { name: "Dosa", ingredients: ["Rice", "Urad Dal", "Oil"] },  
+    { name: "Pongal", ingredients: ["Rice", "Moong Dal", "Pepper"] },  
+    { name: "Upma", ingredients: ["Rava", "Vegetables", "Oil"] },  
+    { name: "Poori", ingredients: ["Wheat Flour", "Oil"] },  
+    { name: "Chapati", ingredients: ["Wheat Flour", "Water"] },  
+    { name: "Parotta", ingredients: ["Maida", "Oil"] },  
+    { name: "Fried Rice", ingredients: ["Rice", "Vegetables", "Soy Sauce"] },  
+    { name: "Biryani", ingredients: ["Rice", "Spices", "Meat"] },  
+    { name: "Tomato Rice", ingredients: ["Rice", "Tomato", "Spices"] },  
+  
+    ...Array.from({length: 90}, (_, i) => ({  
+        name: "Dish " + (i + 11),  
+        ingredients: ["Ingredient 1", "Ingredient 2", "Ingredient 3"]  
+    }))  
+];  
+  
+async function searchRecipe() {  
+    const query = document.getElementById("searchInput").value.toLowerCase();  
+  
+    if (!query) {  
+        alert("Enter recipe name!");  
+        return;  
+    }  
+  
+    recipeContainer.innerHTML = "<h2>Loading...</h2>";  
+  
+    try {  
+        const response = await fetch(  
+            `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`  
+        );  
+        const data = await response.json();  
+  
+        if (data.meals) {  
+            displayAPIRecipes(data.meals);  
+        } else {  
+            displayStaticRecipes(query);  
+        }  
+  
+    } catch {  
+        displayStaticRecipes(query);  
+    }  
+}  
+  
+function displayAPIRecipes(meals) {  
+    recipeContainer.innerHTML = "";  
+  
+    meals.forEach(meal => {  
+        let ingredients = "";  
+  
+        for (let i = 1; i <= 10; i++) {  
+            let ing = meal["strIngredient" + i];  
+            if (ing) ingredients += `<li>${ing}</li>`;  
+        }  
+  
+        recipeContainer.innerHTML += `  
+            <div class="recipe">  
+                <h3>${meal.strMeal}</h3>  
+                <ul>${ingredients}</ul>  
+            </div>  
+        `;  
+    });  
+}  
+  
+function displayStaticRecipes(query) {  
+    recipeContainer.innerHTML = "";  
+  
+    const filtered = staticRecipes.filter(recipe =>  
+        recipe.name.toLowerCase().includes(query)  
+    );  
+  
+    if (filtered.length === 0) {  
+        recipeContainer.innerHTML = "<h2>No recipe found</h2>";  
+        return;  
+    }  
+  
+    filtered.forEach(recipe => {  
+        const ingredients = recipe.ingredients  
+            .map(i => `<li>${i}</li>`)  
+            .join("");  
+  
+        recipeContainer.innerHTML += `  
+            <div class="recipe">  
+                <h3>${recipe.name}</h3>  
+                <ul>${ingredients}</ul>  
+            </div>  
+        `;  
+    });  
+}  
+</script>  </body>  
+</html>  
